@@ -11,8 +11,8 @@ A simple REST API built with **FastAPI** to learn the fundamentals of backend de
 | Stage | Description | Status |
 |-------|-------------|--------|
 | Stage 0 | Hello Server | ✅ Completed |
-| Stage 1 | Root & Health Endpoints | ⬜ Not Started |
-| Stage 2 | Read Tasks | ⬜ Not Started |
+| Stage 1 | Root & Health Endpoints | ✅ Completed |
+| Stage 2 | Read Tasks | ✅ Completed |
 | Stage 3 | Create Tasks | ⬜ Not Started |
 | Stage 4 | Update & Delete Tasks | ⬜ Not Started |
 | Stage 5 | Swagger UI | ⬜ Not Started |

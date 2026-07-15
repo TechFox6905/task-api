@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, status, Body
 from pydantic import BaseModel
-from typing import Annotated
+from typing import Annotated, Optional
 
 
 app = FastAPI()
@@ -26,8 +26,8 @@ class Task(BaseModel):
     title: str 
 
 class TaskUpdate(BaseModel):
-    title: str
-    done: bool
+    title: Optional[str] = None
+    done: Optional[bool] = None
 
 
 def find_task(id: int):
@@ -37,59 +37,66 @@ def find_task(id: int):
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail=f"Task {id} not found"
+        content={"error": f"Task {id} not found"}
     )
 
-@app.get("/")
+
+@app.get(
+    "/",
+    summary="API Information",
+    description="Returns the API name, version and available endpoints."
+)
 async def root():
-    """
-    Get the root endpoint.
-    Returns:
-        dict: A dictionary containing the name, version, and available endpoints of the API.
-    """
     return {"name": "Task API", "version": "1.0", "endpoints": ["/tasks"]}
 
 
-@app.get("/health")
-async def health():
-    """
-    Get the health status of the API.
+@app.get(
+    "/health",
+    summary="Get the health status of the API.",
+    description="""
     Returns:
         dict: A dictionary containing the health status of the API.
-    """
+    """)
+async def health():
     return {"status": "ok"}
 
 
-@app.get("/tasks")
-async def get_list():
-    """
-    Get the list of all tasks.
+@app.get(
+    "/tasks",
+    summary="Get all tasks",
+    description="""
     Returns:
         list: A list of all tasks.
     """
+)
+async def get_list():
     return [task for task in tasks]
 
 
-@app.get("/tasks/{id}")
-async def get_task(id: int):
-    """
-    Get a specific task by its ID.
+@app.get(
+    "/tasks/{id}",
+    summary="Get a specific task by its ID.",
+    description="""
     Args:
         id (int): The ID of the task to retrieve.
     Returns:
-        dict: The task with the specified ID."""
+        dict: The task with the specified ID.""")
+async def get_task(id: int):
     task = find_task(id)
     return task
     
 
-@app.post("/tasks", status_code=status.HTTP_201_CREATED)
-async def create_task(task: Annotated[Task, Body()]):
-    """ Create a new task.
+@app.post(
+    "/tasks", 
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a new task.",
+    description=""" 
     Args:
         task (Task): The task to be created.
     Returns:
         dict: The created task.
-    """
+    """)
+async def create_task(task: Annotated[Task, Body()]):
     n = len(tasks)
     if not task.title.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title is empty")
@@ -98,10 +105,19 @@ async def create_task(task: Annotated[Task, Body()]):
     return tasks[n]
          
 
-@app.put("/tasks/{id}")
+@app.put(
+    "/tasks/{id}",
+    summary="Update a task",
+    description="""
+    Args:
+        id (int): The ID of the task to retrieve.
+        body (Task): The task to be created.
+    Returns:
+        dict: The updated task.
+    """)
 async def update_task(id: int, body: Annotated[TaskUpdate, Body()]):
     task = find_task(id)
-    if not body.title.strip() and not body.done:
+    if body.title is None and body.done is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Request body cannot be empty")
     
     if body.title is not None:
@@ -117,7 +133,16 @@ async def update_task(id: int, body: Annotated[TaskUpdate, Body()]):
 
     return task
 
-@app.delete("/tasks/{id}", status_code=status.HTTP_204_NO_CONTENT)
+
+@app.delete(
+    "/tasks/{id}", 
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a task",
+    description="""
+    Args:
+        id (int): The ID of the task to retrieve.
+    """
+    )
 async def delete_task(id: int):
     task = find_task(id)
     tasks.remove(task)

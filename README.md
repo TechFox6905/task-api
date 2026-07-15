@@ -1,74 +1,151 @@
 # Task API
 
-A simple REST API built with **FastAPI** to learn the fundamentals of backend development and CRUD (Create, Read, Update, Delete) operations.
+A simple RESTful Task Management API built using **FastAPI**. This project demonstrates CRUD (Create, Read, Update, Delete) operations on an in-memory list of tasks without using a database.
 
-> **Status:** 🚧 In Progress
+## Features
 
----
-
-## Assignment Progress
-
-| Stage | Description | Status |
-|-------|-------------|--------|
-| Stage 0 | Hello Server | ✅ Completed |
-| Stage 1 | Root & Health Endpoints | ✅ Completed |
-| Stage 2 | Read Tasks | ✅ Completed |
-| Stage 3 | Create Tasks | ⬜ Not Started |
-| Stage 4 | Update & Delete Tasks | ⬜ Not Started |
-| Stage 5 | Swagger UI | ⬜ Not Started |
-| Stage 6 | Publish to GitHub | ⬜ Not Started |
-| Stage 7 | AI Rematch (Bonus) | ⬜ Not Started |
+* Create, Read, Update, and Delete tasks
+* Input validation
+* Proper HTTP status codes
+* Interactive Swagger UI documentation
+* In-memory storage (no database)
 
 ---
 
 ## Tech Stack
 
-- Python 3.10+
-- FastAPI
-- Uvicorn
-- uv (Package Manager)
+* Python 3.x
+* FastAPI
+* Pydantic
+* Uvicorn
 
 ---
 
-## Project Setup
+## Installation
 
-### Initialize Project
-
-```bash
-uv init
-```
-
-### Install Dependencies
+### Clone the repository
 
 ```bash
-uv add fastapi uvicorn
+git clone https://github.com/TechFox6905/task-api.git
+cd task-api
 ```
 
----
-
-## Run the Development Server
+### Install dependencies
 
 ```bash
-uv run uvicorn main:app --reload
+pip install fastapi uvicorn
 ```
 
-Server:
+### Run the server
+
+```bash
+uvicorn main:app --reload
+```
+
+The API will start at:
 
 ```
 http://localhost:8000
 ```
 
-Interactive API Docs:
+Swagger UI:
 
 ```
 http://localhost:8000/docs
 ```
 
-Alternative Docs:
+---
+
+## API Endpoints
+
+| Method | Endpoint      | Description       |
+| ------ | ------------- | ----------------- |
+| GET    | `/`           | API information   |
+| GET    | `/health`     | Health check      |
+| GET    | `/tasks`      | Get all tasks     |
+| GET    | `/tasks/{id}` | Get a task by ID  |
+| POST   | `/tasks`      | Create a new task |
+| PUT    | `/tasks/{id}` | Update a task     |
+| DELETE | `/tasks/{id}` | Delete a task     |
+
+---
+
+## Example cURL Commands
+
+### Get all tasks
+
+```bash
+curl -i http://localhost:8000/tasks
+```
+
+### Create a task
+
+```bash
+curl -i -X POST http://localhost:8000/tasks \
+-H "Content-Type: application/json" \
+-d "{\"title\":\"Buy milk\"}"
+```
+
+### Update a task
+
+```bash
+curl -i -X PUT http://localhost:8000/tasks/1 \
+-H "Content-Type: application/json" \
+-d "{\"title\":\"Buy bread\",\"done\":true}"
+```
+
+### Delete a task
+
+```bash
+curl -i -X DELETE http://localhost:8000/tasks/1
+```
+
+---
+
+## Example Response
+
+```http
+HTTP/1.1 201 Created
+
+{
+    "id": 4,
+    "title": "Buy milk",
+    "done": false
+}
+```
+
+---
+
+## HTTP Status Codes
+
+| Status Code | Meaning                       |
+| ----------- | ----------------------------- |
+| 200         | Request successful            |
+| 201         | Resource created              |
+| 204         | Resource deleted successfully |
+| 400         | Invalid request body          |
+| 404         | Task not found                |
+
+---
+
+## Swagger UI
+
+FastAPI automatically generates interactive API documentation.
+
+Open:
 
 ```
-http://localhost:8000/redoc
+http://localhost:8000/docs
 ```
+
+You can test every endpoint using the **Try it out** button
+
+### Screenshot
+
+
+Below is the Swagger UI for this project:
+
+![Swagger UI](docs/swagger-ui.png)
 
 ---
 
@@ -76,81 +153,25 @@ http://localhost:8000/redoc
 
 ```
 task-api/
-├── .venv/
+│
 ├── main.py
-├── pyproject.toml
-├── uv.lock
-└── README.md
-```
-
----
-
-## Progress Log
-
-### ✅ Stage 0 — Hello Server
-
-**Goal**
-
-- Set up FastAPI project
-- Start development server
-- Verify server is running
-
-**Completed**
-
-- [x] Initialized project using `uv`
-- [x] Installed FastAPI
-- [x] Installed Uvicorn
-- [x] Started development server
-- [x] Opened application in browser
-
-**Command Used**
-
-```bash
-uv run uvicorn main:app --reload
-```
-
----
-
-## Useful Commands
-
-### Start Server
-
-```bash
-uv run uvicorn main:app --reload
-```
-
-### Install a Package
-
-```bash
-uv add <package-name>
-```
-
-### Sync Dependencies
-
-```bash
-uv sync
-```
-
-### Show Installed Packages
-
-```bash
-uv pip list
-```
-
----
-
-## Testing
-
-Example request:
-
-```bash
-curl -i http://localhost:8000/
+├── README.md
+└── docs/
+    └── swagger-ui.png
 ```
 
 ---
 
 ## Notes
 
-- Data will be stored in memory only.
-- No database will be used.
-- Swagger UI will be available automatically through FastAPI.
+* Tasks are stored in memory.
+* Restarting the server resets all data.
+* No external database or file storage is used.
+
+---
+
+## Author
+
+**Your Name**
+
+GitHub: https://github.com/TechFox6905

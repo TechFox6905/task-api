@@ -37,7 +37,7 @@ def find_task(id: int):
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        content={"error": f"Task {id} not found"}
+        detail=f"Task {id} not found"
     )
 
 
@@ -68,6 +68,7 @@ async def health():
     Retrieves the list of tasks with optional query parameters.
 
     Query Parameters:
+    - id (int): The ID of the task to retrieve.
     - done (bool): Filter tasks by completion status.
     - search (str): Search tasks by title (case-insensitive).
     - limit (int): Maximum number of tasks to return.
@@ -78,8 +79,8 @@ async def health():
         list: A list of tasks matching the specified criteria.
     """
 )
-@app.get("/tasks")
 async def get_list(
+    id: int,
     done: Optional[bool] = None,
     search: Optional[str] = None,
     limit: Optional[int] = None,
@@ -88,25 +89,60 @@ async def get_list(
 ):
     result = tasks
 
+    # Validate pagination
+    if limit is not None and limit <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="limit must be greater than 0"
+        )
+
+    if offset < 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="offset cannot be negative"
+        )
+
+    # Validate sorting
+    if sort is not None and sort not in ("asc", "desc"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="sort must be either 'asc' or 'desc'"
+        )
+
+    # Filter by completion status
     if done is not None:
         result = [task for task in result if task["done"] == done]
 
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No tasks found with done={done}"
+            )
+
+    # Search by title
     if search:
         result = [
             task for task in result
             if search.lower() in task["title"].lower()
         ]
 
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No tasks found matching '{search}'"
+            )
+
+    # Sort
+    if sort == "asc":
+        result = sorted(result, key=lambda x: x["id"])
+    elif sort == "desc":
+        result = sorted(result, key=lambda x: x["id"], reverse=True)
+
+    # Pagination
     if limit is not None:
         result = result[offset:offset + limit]
     else:
         result = result[offset:]
-
-    if sort == "asc":
-        result.sort(key=lambda x: x["id"])
-
-    elif sort == "desc":
-        result.sort(key=lambda x: x["id"], reverse=True)
 
     return result
 

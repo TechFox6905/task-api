@@ -63,14 +63,52 @@ async def health():
 
 @app.get(
     "/tasks",
-    summary="Get all tasks",
+    summary="Get all tasks with filtering, searching, sorting, and pagination",
     description="""
+    Retrieves the list of tasks with optional query parameters.
+
+    Query Parameters:
+    - done (bool): Filter tasks by completion status.
+    - search (str): Search tasks by title (case-insensitive).
+    - limit (int): Maximum number of tasks to return.
+    - offset (int): Number of tasks to skip for pagination.
+    - sort (str): Sort tasks by ID ("asc" or "desc").
+
     Returns:
-        list: A list of all tasks.
+        list: A list of tasks matching the specified criteria.
     """
 )
-async def get_list():
-    return [task for task in tasks]
+@app.get("/tasks")
+async def get_list(
+    done: Optional[bool] = None,
+    search: Optional[str] = None,
+    limit: Optional[int] = None,
+    sort: Optional[str] = None,
+    offset: int = 0
+):
+    result = tasks
+
+    if done is not None:
+        result = [task for task in result if task["done"] == done]
+
+    if search:
+        result = [
+            task for task in result
+            if search.lower() in task["title"].lower()
+        ]
+
+    if limit is not None:
+        result = result[offset:offset + limit]
+    else:
+        result = result[offset:]
+
+    if sort == "asc":
+        result.sort(key=lambda x: x["id"])
+
+    elif sort == "desc":
+        result.sort(key=lambda x: x["id"], reverse=True)
+
+    return result
 
 
 @app.get(
@@ -146,3 +184,29 @@ async def update_task(id: int, body: Annotated[TaskUpdate, Body()]):
 async def delete_task(id: int):
     task = find_task(id)
     tasks.remove(task)
+
+
+@app.get(
+    "/stats",
+    summary="Get task statistics",
+    description="""
+    Returns summary statistics for all tasks.
+
+    The response includes:
+    - total: Total number of tasks.
+    - done: Number of completed tasks.
+    - open: Number of pending tasks.
+
+    Returns:
+        dict: Task statistics.
+    """
+)
+async def get_stats():
+    total = len(tasks)
+    done = sum(task["done"] for task in tasks)
+
+    return {
+        "total": total,
+        "done": done,
+        "open": total - done
+    }
